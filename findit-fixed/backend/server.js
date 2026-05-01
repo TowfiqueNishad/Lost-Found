@@ -188,7 +188,9 @@ app.use(errorHandler);
 // ─── MongoDB connection ──────────────────────────────────────
 mongoose.connect(process.env.MONGO_URI, {
   serverSelectionTimeoutMS: 10000,
-  family: 4
+  family: 4,
+  tls: process.env.MONGO_URI.startsWith('mongodb+srv'),
+  tlsAllowInvalidCertificates: !isProd && process.env.MONGO_URI.startsWith('mongodb+srv'),
 })
   .then(() => logger.info('MongoDB connected'))
   .catch(err => logger.error({ err: err.message }, 'mongo_connect_failed'));
@@ -244,10 +246,11 @@ function shutdown(signal) {
   server.close(() => {
     logger.info('http_closed');
     io.close(() => logger.info('socket_closed'));
-    mongoose.connection.close(false, () => {
-      logger.info('mongo_closed');
-      process.exit(0);
-    });
+    mongoose.connection.close(false)
+      .then(() => {
+        logger.info('mongo_closed');
+        process.exit(0);
+      });
   });
   // Force exit if drain takes longer than 15s.
   setTimeout(() => process.exit(1), 15000).unref();
