@@ -1,0 +1,10 @@
+#backend
+cd f:\thriftMoumita-main\findit-fixed\backend
+npm install
+npm run dev
+
+#frontend
+cd f:\thriftMoumita-main\findit-fixed\frontend
+npm install
+npm start
+
